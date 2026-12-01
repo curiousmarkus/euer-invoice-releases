@@ -83,7 +83,7 @@ konkreten Schritt und setze die Einrichtung anschließend fort.
    bitte den Nutzer darum. Lies anschließend die geladene `SKILL.md`.
 4. Bestätige erst danach die Version aus der geladenen `SKILL.md`:
    ```bash
-   euer-invoice setup --set skill.version "0.5.0" --format json
+   euer-invoice setup --set skill.version "0.6.0" --format json
    ```
 5. Prüfe `euer-invoice doctor --format json`: Das Feld `skill.status` muss `"current"` sein.
 
@@ -218,7 +218,7 @@ unabhängige Prüfung gegen das offizielle KoSIT-Regelbundle wird eine Java-Lauf
    Es gibt einen aktiven Toolchain-Ordner; parallele CLI-Versionen werden nicht unterstützt.
    *Offline-Variante:* Falls kein Internetzugang besteht oder ein lokales Archiv verwendet wird:
    ```bash
-   euer-invoice setup --install-toolchain --from-archive /pfad/zu/euer-invoice-toolchain-0.5.0.tar.gz --format json
+   euer-invoice setup --install-toolchain --from-archive /pfad/zu/euer-invoice-toolchain-0.6.0.tar.gz --format json
    ```
 
 3. **Suchreihenfolge der Toolchain:**
@@ -348,7 +348,7 @@ wenn du zu XDG wechseln möchtest; `doctor.config_path` zeigt den verwendeten Pf
 
 ```toml
 [skill]
-version = "0.5.0"
+version = "0.6.0"
 
 [approval]
 mode = "chat"

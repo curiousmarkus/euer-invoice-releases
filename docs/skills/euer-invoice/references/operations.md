@@ -182,10 +182,15 @@ vorliegt. Der Standardablauf verwendet die HTML-Datei und die Freigabe im Chat.
 ## Grenzen der Empfangsprüfung
 
 `inspect` liest CII, UBL Invoice/CreditNote und XML-Anhänge aus hybriden PDFs.
-Geprüft wird gegen das gepinnte XRechnung-Regelbundle. Andere EN-16931-Profile
-können gelesen werden, erhalten ohne passenden positiven KoSIT-Prüfbeleg aber kein
-`VALID`. Eine allgemeine profilabhängige Validierung und zusätzliche technische
-PDF/A-/Hybrid-Prüfungen sind noch nicht implementiert.
+Ein deterministischer Profil-Resolver prüft unterstützte Profile (XRechnung 3.0
+CIUS/Extension/CVD sowie EN 16931 / Factur-X EN 16931 in CII und UBL) gegen ihr
+jeweiliges gepinntes KoSIT-Szenario ohne Fallback auf ein schwächeres Profil. Andere
+Profile (z. B. Factur-X BASIC, EXTENDED, BASIC WL, MINIMUM oder Peppol BIS 3.0) sowie
+fehlende oder mehrdeutige BT-24-Kennungen bleiben lesbar, erhalten aber den Status
+`UNSUPPORTED` (keine positive Konformitätsaussage, kein erfundener Regelfehler).
+Zusätzliche technische PDF/A- und Hybrid-Containerprüfungen (`--validation-scope hybrid`)
+sind noch nicht implementiert; bei PDFs ist `validation.pdf.status` im Standardumfang
+`xml` ausdrücklich `NOT_CHECKED`.
 
 XML ist auf 8 MB, PDF auf 15 MB und daraus extrahiertes XML auf 8 MB begrenzt.
 DTD/Entitäten, verschlüsselte oder beschädigte PDFs und widersprüchliche XML-Anhänge
