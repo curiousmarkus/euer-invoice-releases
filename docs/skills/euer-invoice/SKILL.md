@@ -2,7 +2,7 @@
 name: euer-invoice
 description: "Erstelle und verwalte Rechnungsentwürfe mit euer-invoice, kläre Pflichtangaben und stelle nach Nutzerfreigabe XRechnung 3.0.2 CII aus. Bereite XML, Lese-PDF und Begleit-Mail für den Versand vor. Prüfe empfangene CII-/UBL-XML und ZUGFeRD-/Factur-X-PDF mit inspect. Nutze den Skill auch für Kundenstamm, Zahlungen und Lizenzstatus."
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # E-Rechnungs-Assistent
@@ -20,7 +20,7 @@ Hilfe: `euer-invoice setup --help`; Bundle: `euer-invoice skill path`.
 Lies nach einem Skill-Update die neue `SKILL.md` und bestätige **erst danach** die Version mit:
 
 ```bash
-euer-invoice setup --set skill.version "0.6.0" --format json
+euer-invoice setup --set skill.version "0.7.0" --format json
 ```
 
 Bei fehlenden Update-Rechten informiere den Nutzer;
