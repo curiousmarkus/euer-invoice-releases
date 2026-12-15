@@ -30,3 +30,15 @@ Third-party licenses, including rights to modify and redistribute their componen
 and obtain their covered source code, take precedence over any conflicting terms
 of the proprietary product license. A paid key controls euer-invoice issuance
 features; it does not restrict those third-party rights.
+
+## ZUGFeRD 2.6.0 / Factur-X 1.10.0
+
+This application implements the publication underlying the ZUGFeRD standard.
+Reproduction is by permission of CEN and DIN as copyright holders.
+The unmodified BASIC and EXTENDED XML schemas, compiled Schematron stylesheets
+and associated code lists in `euer_invoice/assets/facturx` come from the
+[FeRD/AWV information package](https://www.ferd-net.de/publikationen-produkte/publikationen/detailseite/zugferd-26-deutsch).
+The [FeRD terms](https://www.ferd-net.de/ueber-uns/ressourcen-1/veroeffentlichungen/haftungsausschluss-und-nutzungsrechte)
+specify Apache License 2.0 for the technical artifacts. The license text is
+included in `licenses/third-party/apache-2.0.txt`. The KoSIT scenario definitions
+and hash manifests are supplied by euer-invoice.

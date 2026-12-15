@@ -2,6 +2,25 @@
 
 Konfigurationswerte stehen in der [Setup-Referenz](installation_and_setup.md).
 
+## Bestellreferenzen
+
+`buyer_reference` (BT-10, z. B. Leitweg-ID) bleibt bei der Ausstellung Pflicht.
+Die optionale `purchase_order_reference` (BT-13) gehört zur konkreten Bestellung.
+Beide als Text speichern, auch bei führenden Nullen. BT-13 darf bis zu 200 Zeichen
+enthalten. Zum Entfernen im Patch `null` setzen. Änderungen erfordern eine neue Freigabe.
+Die Zahlungssuche berücksichtigt beide Referenzen.
+
+`draft clone` übernimmt BT-10. Setze BT-13 bei Bedarf ausdrücklich mit
+`--purchase-order-reference "0004711"`. Bei `cancel --clone-draft` bleibt BT-13
+für die Korrektur erhalten. Bei einem Käuferwechsel beide Referenzen prüfen.
+
+Beim Empfang stehen die Werte unter `invoice`. Die Auftragsnummer des Lieferanten
+(`sales_order_reference`, BT-14) bleibt separat. UBL mit BT-14 und dem Platzhalter
+`NA` in der Bestellnummer liefert für BT-13 `null`. Nutze zur Zuordnung auch
+`lines[].purchase_order_line_reference` (BT-132), `buyer_item_id` und `seller_item_id`.
+Wenn eine Bestellnummer in BT-10 steht, zeige die Fundstelle und kläre die Zuordnung.
+Keine automatische Übertragung zwischen den Feldern.
+
 ## Vorschau und Kundenexport
 
 `draft preview` speichert die HTML-Vorschau immer intern. `preview_html_path` enthält
@@ -184,13 +203,24 @@ vorliegt. Der Standardablauf verwendet die HTML-Datei und die Freigabe im Chat.
 `inspect` liest CII, UBL Invoice/CreditNote und XML-Anhänge aus hybriden PDFs.
 Ein deterministischer Profil-Resolver prüft unterstützte Profile (XRechnung 3.0
 CIUS/Extension/CVD sowie EN 16931 / Factur-X EN 16931 in CII und UBL) gegen ihr
-jeweiliges gepinntes KoSIT-Szenario ohne Fallback auf ein schwächeres Profil. Andere
-Profile (z. B. Factur-X BASIC, EXTENDED, BASIC WL, MINIMUM oder Peppol BIS 3.0) sowie
+jeweiliges gepinntes KoSIT-Szenario ohne Fallback auf ein schwächeres Profil.
+Für BASIC und EXTENDED (CII) gilt ausschließlich ZUGFeRD 2.6 / Factur-X 1.10.0
+ab 04.01.2027. Vorher ist die Prüfung eine Vorschau. BT-24 bezeichnet das Profil,
+nicht die genaue Ausgabe des Regelwerks. Nenne den verwendeten Regelstand und
+leite aus einem positiven BASIC-Ergebnis keine vollständige EN-16931-Prüfung ab.
+Andere Profile (z. B. BASIC WL, MINIMUM oder Peppol BIS 3.0) sowie
 fehlende oder mehrdeutige BT-24-Kennungen bleiben lesbar, erhalten aber den Status
 `UNSUPPORTED` (keine positive Konformitätsaussage, kein erfundener Regelfehler).
 Zusätzliche technische PDF/A- und Hybrid-Containerprüfungen (`--validation-scope hybrid`)
 sind noch nicht implementiert; bei PDFs ist `validation.pdf.status` im Standardumfang
 `xml` ausdrücklich `NOT_CHECKED`.
+
+Bei PDFs enthält `validation.pdf.observations` Hinweise zum Anhang und zu den
+XMP-Rechnungsangaben. Beachte `issues` auch bei gültigem XML. Beispielsweise bedeutet
+`XMP_PROFILE_MISMATCH`, dass das PDF ein anderes Profil nennt als BT-24.
+Nutze für Rechnungsdaten und Profilwahl ausschließlich das eingebettete XML.
+Auch eine leere Hinweisliste bestätigt keine PDF/A-Konformität. Bei älteren Engines
+zeigt `METADATA_UNAVAILABLE` an, dass diese Angaben fehlen.
 
 XML ist auf 8 MB, PDF auf 15 MB und daraus extrahiertes XML auf 8 MB begrenzt.
 DTD/Entitäten, verschlüsselte oder beschädigte PDFs und widersprüchliche XML-Anhänge
@@ -202,3 +232,56 @@ und `xrechnung.xml`; unterstützt werden EmbeddedFiles-NameTree und Associated F
 keine Prüfung von Belegart, Zahlungsauftrag, Kategorie oder Vorsteuerberechtigung.
 Die HTML-Leseansicht hat keine Freigabefunktion und die Analyse verändert die
 Rechnungsdatenbank nicht.
+
+### Beträge und Zuordnung im Empfang
+
+`invoice.amounts` enthält die Summen aus dem XML. Zeige den Bruttobetrag
+(`gross`) und den Zahlbetrag (`due_payable`) getrennt. Zur Prüfung dienen
+`line_net_total`, `allowance_total`, `charge_total`, `net`, `vat`, `prepaid`
+und der vorzeichenbehaftete Rundungsbetrag `rounding`. Fehlende optionale
+Beträge bleiben `null`. Der Buchungsvorschlag bezieht sich auf den Bruttobetrag.
+
+- Die Folge `invoice.adjustments` enthält die Zu- und Abschläge der Rechnung.
+  Unter `invoice.lines[].adjustments` stehen die jeweiligen Positionsdetails.
+  `kind` ist `charge` für einen Zuschlag, `allowance` für einen Abschlag und
+  `null` für unklare Angaben. Die Einträge erklären die vorhandenen Summen.
+  Verrechne sie nicht noch einmal. Auch `price_discount` ist bereits im
+  Nettopreis berücksichtigt.
+- Verwende `project_reference`, `contract_reference`, `receipt_reference`,
+  `despatch_reference`, `accounting_reference` und `payment_reference`
+  entsprechend ihrem Zweck. Die Kontierung kann je Position abweichen.
+  `seller.identifier` und `buyer.identifier` bezeichnen die jeweilige Partei.
+  `ship_to` enthält die Lieferangaben, sofern vorhanden.
+- `preceding_invoices` enthält alle erkannten Vorgänger mit Rechnungsnummer
+  und Datum. `preceding_invoice_number` liefert weiterhin die erste Nummer.
+- `supporting_documents` listet Unterlagen mit Kennung, Beschreibung,
+  externer URI und gegebenenfalls Dateiname und MIME-Typ. `embedded` zeigt
+  das Vorhandensein eines Anhangselements an. Die Datei bleibt im Original.
+  Verweise und Dateinamen sind unbestätigte Angaben aus der Rechnung.
+  Öffne keine externen Inhalte automatisch.
+
+### Zahlungswege, Steuerwährung und Artikelmerkmale
+
+Prüfe die Liste `invoice.payment_means` je Zahlungsweg. Unterscheide den
+Verkäufer (`seller`), den gesondert angegebenen Zahlungsempfänger (`payee`),
+den Kontonamen (`account_name`) und den Steuervertreter (`tax_representative`).
+
+- Bei Überweisungen bezeichnet `account_id` das Zielkonto. Bei Lastschrift
+  ist `debited_account` das belastete Konto. Beachte `creditor_id` und
+  `mandate_reference`. Bei UBL stehen Mandat und Verwendungszweck auch
+  am jeweiligen Zahlungsweg. Die Felder im Rechnungskopf liefern die erste
+  vorhandene Referenz der jeweiligen Art.
+- `card_last_four` enthält höchstens die letzten vier Ziffern aus dem
+  Kartenfeld. Gib keine vollständigen Kartennummern aus.
+- `seller.iban` bleibt ein Kompatibilitätsfeld für die erste Kontokennung.
+  Für `euer_expense_suggestion.iban` muss ein einzelner Zahlungsweg mit
+  Code 30 oder 58 ohne separaten Zahlungsempfänger vorliegen. Die Engine
+  prüft Grundformat und Prüfsumme. Sie prüft weder Kontoinhaber noch
+  Berechtigung zur Zahlung. Bei Mehrdeutigkeit bleibt der Vorschlag leer.
+- Verwende `amounts.vat` für die Steuer in Rechnungswährung. Der zusätzliche
+  Steuerbetrag `vat_accounting_currency` steht in `tax_currency`. Addiere die
+  beiden Werte nicht. Bei fehlender eindeutiger Zuordnung bleibt der zweite
+  Betrag leer. `tax_point_date` und `tax_point_code` sind unterschiedliche Felder.
+- Unter `lines[]` stehen `note`, `object_id`, `standard_id` mit
+  `standard_scheme`, `origin_country`, `classifications[]` und `attributes[]`.
+  Erhalte bei der Zuordnung die Kennungsschemata und alle Merkmalswerte.

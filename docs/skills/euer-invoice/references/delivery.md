@@ -1,7 +1,51 @@
 # Versandpaket: XML, Lese-PDF und Begleit-Mail
 
 Erstelle nach erfolgreicher Ausstellung oder bei einer Kopien-Anfrage das Versandpaket
-aus der finalen XML. Halte XML und Lese-PDF als getrennte Dateien; ZUGFeRD-Ausgabe ist geplant.
+aus der finalen XML. Für Empfänger mit ZUGFeRD-Unterstützung kannst du ein Hybrid-PDF
+statt eines separaten Lese-PDFs bereitstellen.
+
+## ZUGFeRD 2.6 mit Referenzprofil XRECHNUNG
+
+```bash
+euer-invoice export --id ID --out versand/rechnung.xml \
+  --zugferd-out versand/rechnung.pdf --email-out versand/begleitmail.txt
+```
+
+Der Export erzeugt die XML-Kopie und ein Hybrid-PDF. Das PDF enthält die unveränderte
+XML als `xrechnung.xml`. Verwende für den Versand des Hybrid-PDFs den passenden
+Mailentwurf. Die XML-Kopie bleibt für Portale verfügbar, die reines XML verlangen.
+Kläre die Annahme des Referenzprofils beim Empfänger. Regelstand 2.6 gilt ab
+04.01.2027, davor ist dies eine Vorschau.
+
+`zugferd_path` und `zugferd_sha256` gehören zum PDF. Der Export vergleicht den
+Anhang bytegenau mit der finalen Rechnung und kontrolliert seine Metadaten.
+`pdfa_status: NOT_CHECKED` bedeutet, dass für die einzelne Datei keine veraPDF-
+Prüfung gelaufen ist. Bei nicht darstellbaren Zeichen oder zu breiten Zahlen
+schlägt der PDF-Export fehl. Die finale XML bleibt erhalten. Keine Empfängerfassung
+durch ein gedrucktes Browser-PDF als angebliches ZUGFeRD ersetzen.
+
+### Optionales Firmenlogo
+
+Das Logo erscheint oben rechts auf der ersten Seite des ZUGFeRD-PDF. Für
+einen einzelnen Export ergänze `--logo "/Pfad/Firmenlogo.png"`. Mit
+`--no-logo` lässt sich ein hinterlegtes Logo einmalig auslassen.
+
+Ein Standardlogo gilt für alle Datenbanken, die dieselbe Konfiguration nutzen.
+Bei mehreren Ausstellern verwende vorzugsweise die Option pro Export.
+Relative Pfade in der Konfiguration beziehen sich auf den Ordner der
+Konfigurationsdatei. Relative Pfade bei `--logo` beziehen sich auf das
+Arbeitsverzeichnis. Standardlogo setzen oder wieder entfernen:
+
+```bash
+euer-invoice setup --set export.logo "/Pfad/Firmenlogo.png"
+euer-invoice setup --set export.logo ""
+```
+
+Verwende ein lokales PNG oder JPEG mit maximal 2 MB, 4 Megapixeln und
+8192 Pixeln je Seite. Transparente Bereiche erscheinen weiß. Die Datei
+wird bei jedem Export neu gelesen. Bei einem fehlenden oder ungültigen
+Logo bricht der Hybrid-Export ab. Die XML bleibt unverändert. Ein Logo
+ändert weder die HTML-Ansicht noch ein per Browser gedrucktes Lese-PDF.
 
 ## 1. Finale Dateien exportieren
 

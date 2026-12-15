@@ -18,10 +18,11 @@ berechnet Beträge und erzeugt unabhängig geprüfte Rechnungen.
 Python 3.11+ ohne zusätzliche Python-Laufzeitpakete, SQLite und Java 21+ für
 Erzeugung und Prüfung. Die Engine verwendet Mustangproject und einen separaten,
 gepinnten KoSIT-Validator. Nach eingerichteter Toolchain ist der Betrieb offline möglich.
-ZUGFeRD-Ausgabe ist auf der Roadmap. PDF/A-Erzeugung, automatischer Bank-Sync und
+Der [Hybrid-Export](docs/skills/euer-invoice/references/delivery.md) erzeugt auf Wunsch
+ein ZUGFeRD-2.6-PDF mit eingebetteter XRechnung. Automatischer Bank-Sync und
 Mahnungen sind noch nicht enthalten.
-Die Empfangsprüfung nutzt derzeit das XRechnung-Regelbundle; sie validiert nicht
-sämtliche ZUGFeRD-/Factur-X-Profile.
+Die XML-Empfangsprüfung umfasst XRechnung 3.0, EN 16931 und zusätzlich BASIC und
+EXTENDED nach ZUGFeRD 2.6 / Factur-X 1.10 (Regelstand gültig ab 04.01.2027).
 
 ## Installation und Agenten-Skill
 

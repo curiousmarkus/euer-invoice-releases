@@ -2,7 +2,7 @@
 name: euer-invoice
 description: "Erstelle und verwalte Rechnungsentwürfe mit euer-invoice, kläre Pflichtangaben und stelle nach Nutzerfreigabe XRechnung 3.0.2 CII aus. Bereite XML, Lese-PDF und Begleit-Mail für den Versand vor. Prüfe empfangene CII-/UBL-XML und ZUGFeRD-/Factur-X-PDF mit inspect. Nutze den Skill auch für Kundenstamm, Zahlungen und Lizenzstatus."
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # E-Rechnungs-Assistent
@@ -20,7 +20,7 @@ Hilfe: `euer-invoice setup --help`; Bundle: `euer-invoice skill path`.
 Lies nach einem Skill-Update die neue `SKILL.md` und bestätige **erst danach** die Version mit:
 
 ```bash
-euer-invoice setup --set skill.version "0.7.0" --format json
+euer-invoice setup --set skill.version "0.8.0" --format json
 ```
 
 Bei fehlenden Update-Rechten informiere den Nutzer;
@@ -38,10 +38,9 @@ euer-invoice contact update --id CONTACT_ID --patch contact-patch.json --idempot
 
 Übernimm `contact_id` oder bekannte `buyer`-Felder. `contact search`/`show` liefern
 `recent_buyer_references` (bisherige Käuferreferenzen/Leitweg-IDs) und `last_invoice_id`.
-Klone bei „Wie letztes Mal“-Aufträgen mit `draft clone --from-id LAST_INVOICE_ID`
-und schlage die letzte Referenz vor. Pflege neue Stammdaten mit `contact update`.
-`euer-invoice` nutzt eine eigene Rechnungsdatenbank (`invoice.db`); verwende stets das
-Ausstellerprofil aus `euer-invoice seller show`.
+Bei „wie zuletzt“ BT-10 vorschlagen. BT-13 nur zur konkreten Bestellung angeben
+([Referenzen](references/operations.md#bestellreferenzen)). Stammdaten mit `contact update`
+pflegen. Aussteller aus `euer-invoice seller show` verwenden.
 
 Bei Lieferantenkennungen, BR-CO-26 und Fragen zur Weitergabe der Steuernummer lies
 die [Identifikator-Referenz](references/identifiers.md). Pflege kundenspezifische
@@ -71,7 +70,8 @@ Felder fehlen):
     "electronic_address_scheme": "EM",
     "vat_id": "OPTIONAL-UST-IDNR"
   },
-  "buyer_reference": "PO-123",
+  "buyer_reference": "TEAM-42",
+  "purchase_order_reference": "PO-123",
   "issue_date": "2026-11-03",
   "service_date": "2026-11-01",
   "service_period": {
@@ -166,7 +166,7 @@ unter `artifact.exported_path`.
 
 Nach Ausstellung oder bei einem Versandauftrag lies
 [Versandpaket, PDF und E-Mail-Alternative](references/delivery.md).
-Liefere die finale XML, ein lokal gedrucktes Lese-PDF und den Mailentwurf.
+Liefere XML, Lese-PDF oder gewünschtes ZUGFeRD-PDF und Mailentwurf.
 Bei fehlendem Renderer oder Druckfehler nutze `email_draft.body` mit Positionen und
 Zahlungsdaten als E-Mail-Alternative und benenne das fehlende PDF.
 Ein Versandauftrag endet nach bestätigter Übermittlung; ohne Mailkanal liefere
@@ -256,9 +256,10 @@ euer-invoice inspect --file factur-x.pdf --format json
 ```
 
 `inspect` liest CII, UBL Invoice/CreditNote und eingebettetes E-Rechnungs-XML aus PDFs.
-Es speichert keine Eingangsrechnung in der Ausgangsrechnungsdatenbank. Präsentiere
-Lieferant, Rechnungsnummer, Datum, Währung, Positionen, Steueraufschlüsselung und
-`validation.errors`/`warnings`. Zeige bei `html_path` die eigenständige Leseansicht.
+Zeige ohne Speicherung Lieferant, Rechnungsnummer, BT-10 und BT-13 getrennt,
+Datum, Währung, Positionen, Steueraufschlüsselung und
+`validation.errors`/`warnings`. Zeige ggf. die Leseansicht (`html_path`).
+PDF-Hinweise separat nennen (`validation.pdf.observations.issues`).
 
 `ok: true` bestätigt die Analyse. `validation.status` ist `VALID` (konform zu
 `validation.profile`, u. a. XRechnung 3.0 & EN 16931; bei PDF `pdf.status: NOT_CHECKED`),
